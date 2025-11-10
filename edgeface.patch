@@ -1,0 +1,153 @@
+diff --git a/face_alignment/align.py b/face_alignment/align.py
+index 12b6a3c..1b0a844 100644
+--- a/face_alignment/align.py
++++ b/face_alignment/align.py
+@@ -7,7 +7,7 @@ from PIL import Image
+ from tqdm import tqdm
+ import random
+ from datetime import datetime
+-mtcnn_model = mtcnn.MTCNN(device='cuda:0', crop_size=(112, 112))
++mtcnn_model = mtcnn.MTCNN(device='cpu', crop_size=(112, 112))
+ 
+ def add_padding(pil_img, top, right, bottom, left, color=(0,0,0)):
+     width, height = pil_img.size
+diff --git a/face_alignment/mtcnn.py b/face_alignment/mtcnn.py
+index 681d8a9..fa43614 100644
+--- a/face_alignment/mtcnn.py
++++ b/face_alignment/mtcnn.py
+@@ -35,14 +35,20 @@ class MTCNN():
+         self.onet.eval()
+         self.refrence = get_reference_facial_points(default_square=crop_size[0] == crop_size[1])
+ 
+-        self.min_face_size = 20
+-        self.thresholds =  [0.6,0.7,0.9]
++        # self.min_face_size = 20
++        self.min_face_size = 50
++        # self.thresholds =  [0.6,0.7,0.9] # Default
++        self.thresholds =  [0.4,0.7,0.9]
++        # self.thresholds =  [0.2,0.7,0.8]
+         self.nms_thresholds = [0.7, 0.7, 0.7]
+         self.factor = 0.85
+ 
+ 
+         os.chdir(cwd)
+ 
++    def set_thresholds(self, thresholds):
++        self.thresholds = thresholds
++
+     def align(self, img):
+         _, landmarks = self.detect_faces(img, self.min_face_size, self.thresholds, self.nms_thresholds, self.factor)
+         facial5points = [[landmarks[0][j], landmarks[0][j + 5]] for j in range(5)]
+diff --git a/face_alignment/mtcnn_pytorch/src/matlab_cp2tform.py b/face_alignment/mtcnn_pytorch/src/matlab_cp2tform.py
+index cdcdf96..63ca4d1 100644
+--- a/face_alignment/mtcnn_pytorch/src/matlab_cp2tform.py
++++ b/face_alignment/mtcnn_pytorch/src/matlab_cp2tform.py
+@@ -87,7 +87,7 @@ def findNonreflectiveSimilarity(uv, xy, options=None):
+ 
+     # We know that X * r = U
+     if rank(X) >= 2 * K:
+-        r, _, _, _ = lstsq(X, U)
++        r, _, _, _ = lstsq(X, U, rcond=None)
+         r = np.squeeze(r)
+     else:
+         raise Exception('cp2tform:twoUniquePointsReq')
+diff --git a/requirement.txt b/requirement.txt
+index 0714a06..f69950b 100644
+--- a/requirement.txt
++++ b/requirement.txt
+@@ -1,5 +1,90 @@
+-pytorch
+-torchvision
+-timm
++absl-py==2.3.1
++astunparse==1.6.3
++attrs==25.3.0
++backports.strenum==1.3.1
++certifi==2025.7.14
++cffi==1.17.1
++charset-normalizer==3.4.2
++cloudpickle==3.1.1
++coloredlogs==15.0.1
++contourpy==1.1.1
++cycler==0.12.1
++decorator==5.2.1
++dm-tree==0.1.8
++filelock==3.16.1
++flatbuffers==25.2.10
++fonttools==4.57.0
++fsspec==2025.3.0
++gast==0.6.0
++google-pasta==0.2.0
++graphviz==0.8.4
++grpcio==1.70.0
++h5py
++hf-xet
++huggingface-hub
++humanfriendly
++idna
++jax
++joblib
++keras
++kiwisolver
++libclang
++lz4
++Markdown
++markdown-it-py
++MarkupSafe
++matplotlib
++mdurl
++mediapipe
++ml_dtypes
++mpmath
++mtcnn
+ mxnet
+-opencv-python
+\ No newline at end of file
++namex
++numpy
++onnx
++onnx-simplifier
++onnx2tf
++onnx_graphsurgeon
++onnxruntime
++opencv-contrib-python
++opencv-python
++opt_einsum
++optree
++packaging
++pillow
++protobuf
++psutil
++pycparser
++Pygments
++pyparsing
++python-dateutil
++PyYAML
++requests
++rich
++safetensors
++scikit-learn
++scipy
++sentencepiece
++six
++sng4onnx
++sounddevice
++sympy
++tensorboard
++tensorboard-data-server
++tensorflow
++tensorflow-addons
++tensorflow-io-gcs-filesystem
++tensorflow-probability
++termcolor
++tf_keras
++threadpoolctl
++timm
++torch
++torchvision
++tqdm
++typeguard
++typing_extensions
++urllib3
++Werkzeug
++wrapt
